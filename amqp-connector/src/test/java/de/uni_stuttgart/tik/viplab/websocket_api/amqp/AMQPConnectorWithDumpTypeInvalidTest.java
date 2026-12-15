@@ -45,7 +45,7 @@ import de.uni_stuttgart.tik.viplab.websocket_api.transformation.ComputationMerge
 import io.smallrye.config.SmallRyeConfig;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.inject.ConfigExtension;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 import io.smallrye.reactive.messaging.providers.MediatorFactory;
 import io.smallrye.reactive.messaging.providers.connectors.ExecutionHolder;
 import io.smallrye.reactive.messaging.providers.connectors.WorkerPoolRegistry;
@@ -76,21 +76,21 @@ class AMQPConnectorWithDumpTypeInvalidTest {
 
   @Inject
   @Any
-  InMemoryConnector connector;
+  TestingConnector connector;
 
   @BeforeEach
   public void install() {
     Map<String, String> conf = new HashMap<>();
     conf.put("mp.messaging.incoming.results.connector",
-            InMemoryConnector.CONNECTOR);
+            TestingConnector.CONNECTOR);
     conf.put("mp.messaging.incoming.results.data",
             "not read");
     conf.put("mp.messaging.outgoing.computations.connector",
-            InMemoryConnector.CONNECTOR);
+            TestingConnector.CONNECTOR);
     conf.put("mp.messaging.outgoing.computations.data",
             "not read");
                 conf.put("mp.messaging.outgoing.preparations.connector",
-            InMemoryConnector.CONNECTOR);
+            TestingConnector.CONNECTOR);
     conf.put("mp.messaging.outgoing.preparations.data",
             "not read");
     conf.put("viplab.amqp.dumpmessages",
@@ -140,8 +140,8 @@ class AMQPConnectorWithDumpTypeInvalidTest {
           // MicrometerDecorator.class,
           HealthCenter.class,
           Wiring.class,
-          // In memory connector
-          InMemoryConnector.class,
+          // Testing connector
+          TestingConnector.class,
           EmitterFactoryImpl.class,
           // SmallRye config
           // io.smallrye.config.inject.ConfigProducer.class,
@@ -185,10 +185,10 @@ class AMQPConnectorWithDumpTypeInvalidTest {
   void testCompleteResultJSON(AMQPConnector connector) throws NoSuchMethodException, SecurityException, IOException {
     Message<String> message = Message.of("{\"computation\":\"asdfasfd\",\"identifier\":\"a-random-uuid\"}");
     System.out.println(this.connector);
-    InMemoryConnector bean = weld.getBeanManager()
+    TestingConnector bean = weld.getBeanManager()
             .createInstance()
-            .select(InMemoryConnector.class,
-                    ConnectorLiteral.of(InMemoryConnector.CONNECTOR))
+            .select(TestingConnector.class,
+                    ConnectorLiteral.of(TestingConnector.CONNECTOR))
             .get();
     connector.processResults(message);
     ArgumentCaptor<Consumer<Session>> sessionConsumerCaptor = ArgumentCaptor.forClass(Consumer.class);

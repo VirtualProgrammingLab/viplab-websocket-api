@@ -45,7 +45,7 @@ import de.uni_stuttgart.tik.viplab.websocket_api.transformation.ComputationMerge
 import io.smallrye.config.SmallRyeConfig;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.inject.ConfigExtension;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 import io.smallrye.reactive.messaging.providers.MediatorFactory;
 import io.smallrye.reactive.messaging.providers.connectors.ExecutionHolder;
 import io.smallrye.reactive.messaging.providers.connectors.WorkerPoolRegistry;
@@ -76,21 +76,21 @@ class AMQPConnectorWithDumpTypeAllTest {
 
   @Inject
   @Any
-  InMemoryConnector connector;
+  TestingConnector connector;
 
   @BeforeEach
   public void install() {
     Map<String, String> conf = new HashMap<>();
     conf.put("mp.messaging.incoming.results.connector",
-            InMemoryConnector.CONNECTOR);
+            TestingConnector.CONNECTOR);
     conf.put("mp.messaging.incoming.results.data",
             "not read");
     conf.put("mp.messaging.outgoing.computations.connector",
-            InMemoryConnector.CONNECTOR);
+            TestingConnector.CONNECTOR);
     conf.put("mp.messaging.outgoing.computations.data",
             "not read");
     conf.put("mp.messaging.outgoing.preparations.connector",
-            InMemoryConnector.CONNECTOR);
+            TestingConnector.CONNECTOR);
     conf.put("mp.messaging.outgoing.preparations.data",
             "not read");
     conf.put("viplab.amqp.dumpmessages",
@@ -139,8 +139,8 @@ class AMQPConnectorWithDumpTypeAllTest {
           // MicrometerDecorator.class,
           HealthCenter.class,
           Wiring.class,
-          // In memory connector
-          InMemoryConnector.class,
+          // Testing connector
+          TestingConnector.class,
           EmitterFactoryImpl.class,
           // SmallRye config
           ReactiveMessagingExtension.class,
@@ -182,8 +182,8 @@ class AMQPConnectorWithDumpTypeAllTest {
   void testCompleteResultJSON(AMQPConnector connector) throws NoSuchMethodException, SecurityException, IOException {
     String messagePayload = "{\"computation\":\"asdfasfd\",\"identifier\":\"a-random-uuid\",\"status\":\"final\"}";
     Message<String> message = Message.of(messagePayload);
-    this.connector.source("results")
-            .send(message);
+    this.connector.incoming("results")
+            .deliver(message);
     ArgumentCaptor<Consumer<Session>> sessionConsumerCaptor = ArgumentCaptor.forClass(Consumer.class);
     verify(notificationService,
             times(1)).notify(eq("computation:asdfasfd"),
@@ -227,8 +227,8 @@ class AMQPConnectorWithDumpTypeAllTest {
   void testIncompleteResultJSON(AMQPConnector connector) throws NoSuchMethodException, SecurityException, IOException {
     String messagePayload = "{\"computation\":\"asdfasfd\",\"statuss\":\"final\"}";
     Message<String> message = Message.of(messagePayload);
-    this.connector.source("results")
-            .send(message);
+    this.connector.incoming("results")
+            .deliver(message);
     ArgumentCaptor<Consumer<Session>> sessionConsumerCaptor = ArgumentCaptor.forClass(Consumer.class);
     verify(notificationService,
             times(1)).notify(eq("computation:asdfasfd"),
@@ -272,8 +272,8 @@ class AMQPConnectorWithDumpTypeAllTest {
   void testValidJSON(AMQPConnector connector) throws NoSuchMethodException, SecurityException, IOException {
     String messagePayload = "{\"akey\":\"asdfasfd\"}";
     Message<String> message = Message.of(messagePayload);
-    this.connector.source("results")
-            .send(message);
+    this.connector.incoming("results")
+            .deliver(message);
     verify(notificationService,
             never()).notify(null,
                     null);// notify(eq("computation:asdfasfd"),
@@ -293,8 +293,8 @@ class AMQPConnectorWithDumpTypeAllTest {
   void testInvalidJSON(AMQPConnector connector) throws NoSuchMethodException, SecurityException, IOException {
     String messagePayload = "{\"akeyasdfasfd\"}";
     Message<String> message = Message.of(messagePayload);
-    this.connector.source("results")
-            .send(message);
+    this.connector.incoming("results")
+            .deliver(message);
 
     verify(logger,
             times(1)).error(eq("Invalid json received: {}"),

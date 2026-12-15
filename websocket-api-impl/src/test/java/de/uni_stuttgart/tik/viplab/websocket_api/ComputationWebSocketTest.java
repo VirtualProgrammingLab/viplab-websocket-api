@@ -11,14 +11,15 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySink;
+import io.smallrye.reactive.messaging.memory.TestOutgoing;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 import jakarta.enterprise.inject.Any;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.UriBuilder;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.reactive.messaging.Message;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONException;
@@ -51,7 +52,8 @@ public class ComputationWebSocketTest {
 
 	@Inject
 	@Any
-	InMemoryConnector connector;
+	@Connector(TestingConnector.CONNECTOR)
+	TestingConnector connector;
 
 	private MessageHandler messageHandler;
 
@@ -88,9 +90,9 @@ public class ComputationWebSocketTest {
 		JSONObject computationTask = TestJSONMessageProvider.getComputationTask(computationTemplate);
 		websocket.send(TestJSONMessageProvider.getCreateComputationMessage(computationTemplateBase64, computationTask));
 		// stub the result
-		InMemorySink<String> computationsChannel = connector.sink("computations");
+		TestOutgoing<String> computationsChannel = connector.outgoing("computations");
 		Thread.sleep(1000);
-		List<? extends Message<String>> computations = computationsChannel.received();
+		List<? extends Message<String>> computations = computationsChannel.sent();
 
 		// verify result
 		ArgumentCaptor<JSONObject> messagesCaptor = ArgumentCaptor.forClass(JSONObject.class);

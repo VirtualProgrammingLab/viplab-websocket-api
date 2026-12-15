@@ -40,7 +40,7 @@ import de.uni_stuttgart.tik.viplab.websocket_api.transformation.ComputationMerge
 import io.smallrye.config.SmallRyeConfig;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.inject.ConfigExtension;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 import io.smallrye.reactive.messaging.providers.MediatorFactory;
 import io.smallrye.reactive.messaging.providers.connectors.ExecutionHolder;
 import io.smallrye.reactive.messaging.providers.connectors.WorkerPoolRegistry;
@@ -71,21 +71,21 @@ class AMQPConnectorWithDumpTypeNoneTest {
 
   @Inject
   @Any
-  InMemoryConnector connector;
+  TestingConnector connector;
 
   @BeforeEach
   public void install() {
     Map<String, String> conf = new HashMap<>();
     conf.put("mp.messaging.incoming.results.connector",
-            InMemoryConnector.CONNECTOR);
+            TestingConnector.CONNECTOR);
     conf.put("mp.messaging.incoming.results.data",
             "not read");
     conf.put("mp.messaging.outgoing.computations.connector",
-            InMemoryConnector.CONNECTOR);
+            TestingConnector.CONNECTOR);
     conf.put("mp.messaging.outgoing.computations.data",
             "not read");
     conf.put("mp.messaging.outgoing.preparations.connector",
-            InMemoryConnector.CONNECTOR);
+            TestingConnector.CONNECTOR);
     conf.put("mp.messaging.outgoing.preparations.data",
             "not read");
     conf.put("viplab.amqp.dumpmessages",
@@ -119,8 +119,8 @@ class AMQPConnectorWithDumpTypeNoneTest {
           // MicrometerDecorator.class,
           HealthCenter.class,
           Wiring.class,
-          // In memory connector
-          InMemoryConnector.class,
+          // Testing connector
+          TestingConnector.class,
           EmitterFactoryImpl.class,
           // SmallRye config
           // io.smallrye.config.inject.ConfigProducer.class,
